@@ -26,21 +26,20 @@ export async function writeClipboard(value: string): Promise<boolean> {
     await navigator.clipboard.writeText(value);
     return true;
   } catch {
-    // ページにフォーカスが無いと Clipboard API が拒否されるため
-    const activeElement = document.activeElement as HTMLElement | null;
-    const selection = document.getSelection();
-    const ranges = selection ? Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i)) : [];
-    const textarea = document.createElement("textarea");
-    textarea.value = value;
-    textarea.style.cssText = "position:fixed;top:0;left:0;opacity:0;";
-    document.body.append(textarea);
-    textarea.select();
-    const copied = document.execCommand("copy");
-    textarea.remove();
-    activeElement?.focus?.();
-    selection?.removeAllRanges();
-    for (const range of ranges) selection?.addRange(range);
-    return copied;
+    let copied = false;
+    const onCopy = (event: ClipboardEvent) => {
+      if (!event.clipboardData) return;
+      event.preventDefault();
+      event.stopImmediatePropagation();
+      event.clipboardData.setData("text/plain", value);
+      copied = true;
+    };
+    window.addEventListener("copy", onCopy, { capture: true });
+    try {
+      return document.execCommand("copy") && copied;
+    } finally {
+      window.removeEventListener("copy", onCopy, { capture: true });
+    }
   }
 }
 

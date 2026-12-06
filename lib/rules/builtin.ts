@@ -11,7 +11,7 @@ export const BUILTIN_RULES: readonly Rule[] = [
       },
     ],
     title: {
-      selectors: ["h1 .markdown-title"],
+      selectors: ["h1 .markdown-title", "[data-telemetry-action='pull_requests.header.region'] h1 [data-component='Text']"],
       documentTitleStrip: [
         String.raw`(?: by [^\s·]+)? · (?:Issue|Pull Request) #\d+ · [^·]+(?: · GitHub)?$`,
         String.raw` · [^·]+ · Discussion #\d+(?: · GitHub)?$`,

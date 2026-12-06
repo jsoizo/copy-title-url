@@ -129,9 +129,13 @@ Load `.output/chrome-mv3` with **Load unpacked**. A build from source has the sa
 | `pnpm zip` | Build and create the release zip in `.output` (includes `manifest.key` for unpacked installs) |
 | `pnpm zip:store` | Build and create the Chrome Web Store zip in `.output` (omits `manifest.key`) |
 | `pnpm test` | Run the unit tests |
+| `pnpm test:browser` | Exercise the built extension in headless Chrome using local GitHub page fixtures |
+| `pnpm test:browser --github` | Check the popup, toast and clipboard on public GitHub issue, PR and discussion pages |
 | `pnpm check` | Type-check |
 | `pnpm schema` | Regenerate `schema/rules.schema.json` |
 | `pnpm icons` | Regenerate the PNG icons from `assets/icon.svg` (requires a POSIX shell and `rsvg-convert`) |
+
+Run `pnpm build` before the browser tests. They launch the installed Google Chrome in a temporary profile. Set `CHROME_PATH` to use a Chrome for Testing binary. CI runs the fixture cases. The live cases use public pages whose titles and markup can change.
 
 The Chrome Web Store rejects `manifest.key`. Use `pnpm zip:store` for store uploads; `pnpm zip` is for GitHub releases and unpacked installs.
 

@@ -21,18 +21,55 @@ test("extractTitle は空白だけの要素と不正なセレクタを飛ばし�
   expect(extractTitle([".missing"])).toEqual({ element: null, document: "Doc" });
 });
 
-test("writeClipboard は Clipboard API が拒否されたら execCommand で再試行し、フォーカスを戻す", async () => {
-  const focus = vi.fn();
-  const execCommand = vi.fn(() => true);
-  vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
-  vi.stubGlobal("document", {
-    activeElement: { focus },
-    getSelection: () => ({ rangeCount: 0, removeAllRanges() {}, addRange() {} }),
-    createElement: () => ({ style: {}, select() {}, remove() {} }),
-    body: { append() {} },
-    execCommand,
+function clipboardFallback({ intercepted = false, throws = false } = {}) {
+  const window = new EventTarget();
+  let clipboard = "unchanged";
+  const dispatchCopy = () => {
+    const event = Object.assign(new Event("copy", { cancelable: true }), {
+      clipboardData: {
+        setData(_type: string, value: string) {
+          clipboard = value;
+        },
+      },
+    });
+    window.dispatchEvent(event);
+    return event;
+  };
+  const execCommand = vi.fn(() => {
+    if (throws) throw new Error("copy unavailable");
+    clipboard = "site copy listener replaced text";
+    if (!intercepted) dispatchCopy();
+    return true;
   });
+  vi.stubGlobal("navigator", { clipboard: { writeText: () => Promise.reject(new Error("denied")) } });
+  vi.stubGlobal("window", window);
+  vi.stubGlobal("document", { execCommand });
+  return { execCommand, dispatchCopy, readClipboard: () => clipboard };
+}
+
+test("writeClipboard は Clipboard API で指定したテキストを書き込む", async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
   await expect(writeClipboard("text")).resolves.toBe(true);
-  expect(execCommand).toHaveBeenCalledWith("copy");
-  expect(focus).toHaveBeenCalled();
+  expect(writeText).toHaveBeenCalledWith("text");
+});
+
+test("writeClipboard の再試行ではページの copy ハンドラに上書きされない", async () => {
+  const fallback = clipboardFallback();
+  await expect(writeClipboard("text")).resolves.toBe(true);
+  expect(fallback.execCommand).toHaveBeenCalledWith("copy");
+  expect(fallback.readClipboard()).toBe("text");
+  expect(fallback.dispatchCopy().defaultPrevented).toBe(false);
+});
+
+test("writeClipboard は copy イベントを横取りされたら失敗を返す", async () => {
+  clipboardFallback({ intercepted: true });
+  await expect(writeClipboard("text")).resolves.toBe(false);
+});
+
+test("writeClipboard は再試行中に例外が出ても後のコピーを妨げない", async () => {
+  const fallback = clipboardFallback({ throws: true });
+  await expect(writeClipboard("text")).rejects.toThrow("copy unavailable");
+  expect(fallback.dispatchCopy().defaultPrevented).toBe(false);
+  expect(fallback.readClipboard()).toBe("unchanged");
 });

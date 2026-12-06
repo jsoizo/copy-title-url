@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.1.3] - 2026-12-07
+
+### Fixed
+
+- Read the title from the updated GitHub pull request header, avoiding an unnecessary fallback to the page title.
+- Keep page copy handlers from replacing the requested text when the Clipboard API is unavailable. Preserve the focused field and its selection during the fallback.
+
 ## [0.1.2] - 2026-10-27
 
 ### Added
@@ -44,7 +51,8 @@ First public release.
 - English and Japanese UI.
 - The extension requests only `contextMenus`, `activeTab`, `scripting`, and `storage`, without host permissions.
 
-[Unreleased]: https://github.com/jsoizo/copy-title-url/compare/v0.1.2...HEAD
+[Unreleased]: https://github.com/jsoizo/copy-title-url/compare/v0.1.3...HEAD
+[0.1.3]: https://github.com/jsoizo/copy-title-url/releases/tag/v0.1.3
 [0.1.2]: https://github.com/jsoizo/copy-title-url/releases/tag/v0.1.2
 [0.1.1]: https://github.com/jsoizo/copy-title-url/releases/tag/v0.1.1
 [0.1.0]: https://github.com/jsoizo/copy-title-url/releases/tag/v0.1.0

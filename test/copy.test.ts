@@ -48,14 +48,13 @@ describe("callCopier", () => {
 describe("prepareCopy", () => {
   const pr = "https://github.com/cli/cli/pull/9000/files";
 
-  test("ルールのセレクタでタイトルを取り、成功のトーストを付ける", async () => {
-    const api = fakeCopier({ element: "Fix it", document: "" });
+  test("PR の見出しと番号から Markdown リンクを作り、成功のトーストを付ける", async () => {
+    fakeCopier({ element: "Fix it", document: "" });
     await expect(prepareCopy(TAB_ID, pr, "markdown")).resolves.toEqual({
       status: "ready",
       text: "[Fix it #9000](https://github.com/cli/cli/pull/9000)",
       toast: { kind: "success", messageKey: "toastCopied" },
     });
-    expect(api.extractTitle).toHaveBeenCalledWith(["h1 .markdown-title"]);
   });
 
   test("ページのタイトルで代用したときは警告のトーストを付ける", async () => {
